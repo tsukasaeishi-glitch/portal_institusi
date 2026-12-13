@@ -1,0 +1,35 @@
+<!-- Component: Input Field (Forms) -->
+
+<!-- Variant: Text -->
+<div class="max-w-md">
+      <!-- COMPONENT: input-field-text -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Judul Berita</span>
+        <input
+          type="text"
+          placeholder="Masukkan judul berita resmi..."
+          aria-describedby="input-field-text-1-hint"
+          class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+        >
+        <span id="input-field-text-1-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Gunakan kalimat ringkas dan informatif sesuai kaidah EYD.</span>
+      </label>
+    </div>
+
+<!-- Variant: With Icon -->
+<div class="max-w-md">
+      <!-- COMPONENT: input-field-icon -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Email Institusi</span>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+          <input
+            type="email"
+            placeholder="admin@grifin.ac.id"
+            inputmode="email"
+            aria-describedby="input-field-icon-1-hint"
+            class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+          >
+        </div>
+        <span id="input-field-icon-1-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Gunakan email resmi berdomain @grifin.ac.id.</span>
+      </label>
+    </div>
