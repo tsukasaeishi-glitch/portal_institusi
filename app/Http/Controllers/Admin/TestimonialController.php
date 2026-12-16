@@ -49,7 +49,7 @@ class TestimonialController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('admin.testimonials.index');
+        return redirect()->route('admin.testimonials.index')->with('success', 'Testimoni berhasil ditambahkan.');
     }
 
     public function edit(Testimonial $testimonial)
@@ -76,7 +76,7 @@ class TestimonialController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('admin.testimonials.index');
+        return redirect()->route('admin.testimonials.index')->with('success', 'Testimoni berhasil diperbarui.');
     }
 
     public function destroy(Testimonial $testimonial)
@@ -86,6 +86,6 @@ class TestimonialController extends Controller
         }
         $testimonial->delete();
 
-        return redirect()->route('admin.testimonials.index');
+        return redirect()->route('admin.testimonials.index')->with('success', 'Testimoni berhasil dihapus.');
     }
 }

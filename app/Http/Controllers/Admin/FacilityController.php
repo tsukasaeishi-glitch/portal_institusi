@@ -50,7 +50,7 @@ class FacilityController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('admin.facilities.index');
+        return redirect()->route('admin.facilities.index')->with('success', 'Fasilitas berhasil ditambahkan.');
     }
 
     public function edit(Facility $facility)
@@ -77,7 +77,7 @@ class FacilityController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('admin.facilities.index');
+        return redirect()->route('admin.facilities.index')->with('success', 'Fasilitas berhasil diperbarui.');
     }
 
     public function destroy(Facility $facility)
@@ -87,6 +87,6 @@ class FacilityController extends Controller
         }
         $facility->delete();
 
-        return redirect()->route('admin.facilities.index');
+        return redirect()->route('admin.facilities.index')->with('success', 'Fasilitas berhasil dihapus.');
     }
 }

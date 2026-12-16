@@ -51,6 +51,6 @@ class PageController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('admin.pages.index');
+        return redirect()->route('admin.pages.index')->with('success', 'Halaman berhasil diperbarui.');
     }
 }

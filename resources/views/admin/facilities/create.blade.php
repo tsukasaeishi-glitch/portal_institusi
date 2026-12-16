@@ -1,22 +1,42 @@
 @extends('layouts.admin')
+
+@section('title', 'Tambah Fasilitas')
+@section('eyebrow', 'Panel Administrasi • Sarana & Prasarana')
+
+@section('actions')
+    <a href="{{ route('admin.facilities.index') }}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        <span>Kembali</span>
+    </a>
+@endsection
+
 @section('content')
-<div class="p-6 max-w-xl">
-    <h1 class="text-2xl font-bold mb-4">Tambah Fasilitas</h1>
-    <form action="{{ route('admin.facilities.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-4 bg-white p-6 shadow rounded">
+    <form action="{{ route('admin.facilities.store') }}" method="POST" enctype="multipart/form-data" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md max-w-3xl">
         @csrf
-        <div>
-            <label>Nama Fasilitas</label>
-            <input type="text" name="name" required class="w-full border rounded p-2">
-        </div>
-        <div>
-            <label>Deskripsi</label>
-            <textarea name="description" required class="w-full border rounded p-2"></textarea>
-        </div>
-        <div>
-            <label>Gambar Fasilitas (Max 2MB)</label>
-            <input type="file" name="image" class="w-full border rounded p-2">
-        </div>
-        <button type="submit" class="bg-blue-600 text-white p-2 rounded">Simpan</button>
+
+        <header class="pb-gutter-sm border-b border-light-outline-variant">
+            <h2 class="font-title text-headline-sm text-light-primary">Form Fasilitas Baru</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Slug dibuat otomatis dari nama fasilitas dan dijamin unik.</p>
+        </header>
+
+        <x-admin.input name="name" label="Nama Fasilitas" :value="old('name')" required placeholder="Contoh: Perpustakaan Pusat" />
+
+        <x-admin.textarea name="description" label="Deskripsi" :value="old('description')" :rows="6" required placeholder="Deskripsi fasilitas..." />
+
+        <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Gambar Fasilitas</span>
+            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 text-body-md text-light-on-surface file:mr-3 file:rounded file:border-0 file:bg-light-surface-container file:px-3 file:py-1.5 file:font-label file:text-label-md file:text-light-primary">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</span>
+        </label>
+
+        <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <a href="{{ route('admin.facilities.index') }}" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+                Batal
+            </a>
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+                <span>Simpan Fasilitas</span>
+            </button>
+        </footer>
     </form>
-</div>
 @endsection

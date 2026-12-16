@@ -45,7 +45,7 @@ class SiteLinkController extends Controller
             'order' => $request->order ?? 0,
         ]);
 
-        return redirect()->route('admin.site-links.index');
+        return redirect()->route('admin.site-links.index')->with('success', 'Tautan berhasil ditambahkan.');
     }
 
     public function edit(SiteLink $siteLink)
@@ -61,12 +61,12 @@ class SiteLinkController extends Controller
             'order' => $request->order ?? 0,
         ]);
 
-        return redirect()->route('admin.site-links.index');
+        return redirect()->route('admin.site-links.index')->with('success', 'Tautan berhasil diperbarui.');
     }
 
     public function destroy(SiteLink $siteLink)
     {
         $siteLink->delete();
-        return redirect()->route('admin.site-links.index');
+        return redirect()->route('admin.site-links.index')->with('success', 'Tautan berhasil dihapus.');
     }
 }

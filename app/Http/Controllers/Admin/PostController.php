@@ -58,7 +58,7 @@ class PostController extends Controller
             'published_at' => $request->input('published_at') ?: now(),
         ]);
 
-        return redirect()->route('admin.posts.index');
+        return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil ditambahkan.');
     }
 
     public function edit(Post $post)
@@ -87,7 +87,7 @@ class PostController extends Controller
             'published_at' => $request->input('published_at') ?: $post->published_at,
         ]);
 
-        return redirect()->route('admin.posts.index');
+        return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil diperbarui.');
     }
 
     public function destroy(Post $post)
@@ -97,6 +97,6 @@ class PostController extends Controller
         }
         $post->delete();
 
-        return redirect()->route('admin.posts.index');
+        return redirect()->route('admin.posts.index')->with('success', 'Berita berhasil dihapus.');
     }
 }

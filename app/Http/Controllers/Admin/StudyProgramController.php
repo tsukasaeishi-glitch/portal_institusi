@@ -52,7 +52,7 @@ class StudyProgramController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('admin.study-programs.index');
+        return redirect()->route('admin.study-programs.index')->with('success', 'Program studi berhasil ditambahkan.');
     }
 
     public function edit(StudyProgram $studyProgram)
@@ -81,7 +81,7 @@ class StudyProgramController extends Controller
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('admin.study-programs.index');
+        return redirect()->route('admin.study-programs.index')->with('success', 'Program studi berhasil diperbarui.');
     }
 
     public function destroy(StudyProgram $studyProgram)
@@ -91,6 +91,6 @@ class StudyProgramController extends Controller
         }
         $studyProgram->delete();
 
-        return redirect()->route('admin.study-programs.index');
+        return redirect()->route('admin.study-programs.index')->with('success', 'Program studi berhasil dihapus.');
     }
 }

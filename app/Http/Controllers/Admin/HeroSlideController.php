@@ -50,7 +50,7 @@ class HeroSlideController extends Controller
             'order' => $request->order ?? 0,
         ]);
 
-        return redirect()->route('admin.hero-slides.index');
+        return redirect()->route('admin.hero-slides.index')->with('success', 'Slide berhasil ditambahkan.');
     }
 
     public function edit(HeroSlide $heroSlide)
@@ -78,7 +78,7 @@ class HeroSlideController extends Controller
             'order' => $request->order ?? 0,
         ]);
 
-        return redirect()->route('admin.hero-slides.index');
+        return redirect()->route('admin.hero-slides.index')->with('success', 'Slide berhasil diperbarui.');
     }
 
     public function destroy(HeroSlide $heroSlide)
@@ -88,6 +88,6 @@ class HeroSlideController extends Controller
         }
         $heroSlide->delete();
 
-        return redirect()->route('admin.hero-slides.index');
+        return redirect()->route('admin.hero-slides.index')->with('success', 'Slide berhasil dihapus.');
     }
 }
