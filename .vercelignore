@@ -1,0 +1,18 @@
+# Rahasia lokal tidak boleh ikut terunggah ke Vercel.
+.env
+.env.*
+.envrc
+
+# Dependensi diinstal ulang saat build Vercel.
+/node_modules
+/vendor
+
+# Berkas pengembangan dan cache lokal.
+/.git
+/.vercel
+/public/hot
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/database/database.sqlite

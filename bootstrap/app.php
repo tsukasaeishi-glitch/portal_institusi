@@ -11,7 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Vercel meneruskan request melalui proxy dengan header X-Forwarded-*.
+        // Tanpa ini Laravel menganggap koneksi HTTP biasa dan URL HTTPS salah.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
