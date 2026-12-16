@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
@@ -14,15 +15,27 @@ class UserController extends Controller
         $this->authorizeResource(User::class, 'user');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::all();
-        return view('welcome', compact('users'));
+        $search = trim((string) $request->query('q', ''));
+
+        $users = User::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($inner) use ($search) {
+                    $inner->whereLike('name', "%{$search}%")
+                        ->orWhereLike('email', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.users.index', compact('users', 'search'));
     }
 
     public function create()
     {
-        return view('welcome');
+        return view('admin.users.create');
     }
 
     public function store(UserRequest $request)
@@ -39,7 +52,7 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        return view('welcome', compact('user'));
+        return view('admin.users.edit', compact('user'));
     }
 
     public function update(UserRequest $request, User $user)

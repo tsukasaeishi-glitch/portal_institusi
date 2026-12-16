@@ -6,6 +6,9 @@
         ['label' => 'Fasilitas', 'route' => 'portal.facilities', 'active' => request()->routeIs('portal.facilities')],
         ['label' => 'Berita', 'route' => 'portal.news.index', 'active' => request()->routeIs('portal.news.*')],
     ];
+
+    $navSiteLinks = \App\Models\SiteLink::orderBy('order')->take(3)->get();
+    $adminUrl = auth()->check() ? route('admin.dashboard') : route('login');
 @endphp
 
 <div x-data="{ mobileMenuOpen: false }" class="sticky top-0 z-30">
@@ -19,10 +22,10 @@
                 </span>
             </div>
             <div class="hidden md:flex items-center gap-gutter-lg shrink-0">
-                <a href="#sistem-informasi" class="font-label text-label-md text-light-on-primary hover:text-gold-accent transition-colors duration-state-change">SIAKAD</a>
-                <a href="#sistem-informasi" class="font-label text-label-md text-light-on-primary hover:text-gold-accent transition-colors duration-state-change">E-Learning</a>
-                <a href="#sistem-informasi" class="font-label text-label-md text-light-on-primary hover:text-gold-accent transition-colors duration-state-change">Perpustakaan</a>
-                <a href="#sistem-informasi" class="font-label text-label-md text-gold-accent hover:text-light-secondary-container transition-colors duration-state-change">Portal Admin</a>
+                @foreach ($navSiteLinks as $link)
+                    <a href="{{ $link->url }}" target="_blank" rel="noopener" class="font-label text-label-md text-light-on-primary hover:text-gold-accent transition-colors duration-state-change">{{ $link->label }}</a>
+                @endforeach
+                <a href="{{ $adminUrl }}" class="font-label text-label-md text-gold-accent hover:text-light-secondary-container transition-colors duration-state-change">Portal Admin</a>
             </div>
         </div>
     </div>
@@ -113,9 +116,10 @@
                         Pendaftaran PMB
                     </a>
                     <div class="flex flex-wrap items-center gap-x-gutter-md gap-y-1 pt-1 px-1">
-                        <a href="#sistem-informasi" @click="mobileMenuOpen = false" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">SIAKAD</a>
-                        <a href="#sistem-informasi" @click="mobileMenuOpen = false" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">E-Learning</a>
-                        <a href="#sistem-informasi" @click="mobileMenuOpen = false" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Perpustakaan</a>
+                        @foreach ($navSiteLinks as $link)
+                            <a href="{{ $link->url }}" target="_blank" rel="noopener" @click="mobileMenuOpen = false" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">{{ $link->label }}</a>
+                        @endforeach
+                        <a href="{{ $adminUrl }}" @click="mobileMenuOpen = false" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Portal Admin</a>
                     </div>
                 </div>
             </nav>

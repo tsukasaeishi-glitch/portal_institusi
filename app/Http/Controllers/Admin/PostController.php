@@ -5,27 +5,33 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PostRequest;
 use App\Models\Post;
+use App\Support\Slug;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Foundation\Bus\DispatchesJobs;
-use Illuminate\Foundation\Validation\ValidatesRequests;
-use Illuminate\Routing\Controller as BaseController;
-
-class PostController extends BaseController
+class PostController extends Controller
 {
-    use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
-
     public function __construct()
     {
         $this->authorizeResource(Post::class, 'post');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $posts = Post::all();
-        return view('admin.posts.index', compact('posts'));
+        $search = trim((string) $request->query('q', ''));
+
+        $posts = Post::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($inner) use ($search) {
+                    $inner->whereLike('title', "%{$search}%")
+                        ->orWhereLike('content', "%{$search}%");
+                });
+            })
+            ->latest('published_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.posts.index', compact('posts', 'search'));
     }
 
     public function create()
@@ -35,19 +41,21 @@ class PostController extends BaseController
 
     public function store(PostRequest $request)
     {
+        $disk = config('filesystems.default');
         $imagePath = null;
+
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('posts', 'public');
+            $imagePath = $request->file('image')->store('posts', $disk);
         }
 
         Post::create([
             'user_id' => auth()->id(),
             'title' => $request->title,
-            'slug' => Str::slug($request->title) . '-' . Str::random(5),
+            'slug' => Slug::unique(Post::class, $request->title),
             'content' => $request->content,
             'image' => $imagePath,
             'type' => $request->type,
-            'published_at' => $request->published_at ?? now(),
+            'published_at' => $request->input('published_at') ?: now(),
         ]);
 
         return redirect()->route('admin.posts.index');
@@ -60,21 +68,23 @@ class PostController extends BaseController
 
     public function update(PostRequest $request, Post $post)
     {
+        $disk = config('filesystems.default');
         $imagePath = $post->image;
+
         if ($request->hasFile('image')) {
             if ($post->image) {
-                Storage::disk('public')->delete($post->image);
+                Storage::disk($disk)->delete($post->image);
             }
-            $imagePath = $request->file('image')->store('posts', 'public');
+            $imagePath = $request->file('image')->store('posts', $disk);
         }
 
         $post->update([
             'title' => $request->title,
-            'slug' => Str::slug($request->title) . '-' . Str::random(5),
+            'slug' => Slug::unique(Post::class, $request->title, $post->id),
             'content' => $request->content,
             'image' => $imagePath,
             'type' => $request->type,
-            'published_at' => $request->published_at ?? $post->published_at,
+            'published_at' => $request->input('published_at') ?: $post->published_at,
         ]);
 
         return redirect()->route('admin.posts.index');
@@ -83,7 +93,7 @@ class PostController extends BaseController
     public function destroy(Post $post)
     {
         if ($post->image) {
-            Storage::disk('public')->delete($post->image);
+            Storage::disk(config('filesystems.default'))->delete($post->image);
         }
         $post->delete();
 

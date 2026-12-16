@@ -33,7 +33,7 @@ class User extends Authenticatable
 
     public function posts(): HasMany
     {
-        return $table = $this->hasMany(Post::class);
+        return $this->hasMany(Post::class);
     }
 
     public function isAdmin(): bool

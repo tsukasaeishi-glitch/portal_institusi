@@ -14,7 +14,7 @@
             <x-section-title
                 eyebrow="Informasi Resmi"
                 title="Berita & Warta Kampus"
-                description="Liputan riset, agenda akademik, prestasi mahasiswa, dan informasi resmi Institut Negeri Grifin."
+                description="Liputan kegiatan akademik, prestasi, dan informasi resmi Institut Negeri Grifin."
                 heading-tag="h1"
             />
         </div>
@@ -26,7 +26,7 @@
             <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter kategori berita">
                 @foreach ($categories as $category)
                     <a
-                        href="{{ route('portal.news.index', array_filter(['kategori' => $category === 'Semua' ? null : $category, 'q' => $searchQuery ?: null])) }}"
+                        href="{{ route('portal.news.index', array_filter(['kategori' => $category === 'Semua' ? null : $category, 'q' => $search ?: null])) }}"
                         @class([
                             'px-3.5 py-1.5 rounded-full font-label text-label-md transition-colors duration-state-change',
                             'bg-light-primary text-light-on-primary' => $activeCategory === $category,
@@ -48,7 +48,7 @@
                     <input
                         type="search"
                         name="q"
-                        value="{{ $searchQuery }}"
+                        value="{{ $search }}"
                         placeholder="Cari judul berita..."
                         class="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-low pl-10 pr-gutter-md py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                     >
@@ -65,12 +65,13 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
             {{-- News Grid (8 cols) --}}
             <div class="lg:col-span-8">
-                @if (count($news) > 0)
+                @if ($posts->count() > 0)
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
-                        @foreach ($news as $item)
+                        @foreach ($posts as $item)
                             <x-news-card :article="$item" />
                         @endforeach
                     </div>
+                    <div class="mt-gutter-xl">{{ $posts->links() }}</div>
                 @else
                     <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
                         <span class="material-symbols-outlined text-display-md text-light-on-surface-variant" aria-hidden="true">newspaper</span>
@@ -97,16 +98,20 @@
                     <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">campaign</span>
                 </div>
                 <ul class="divide-y divide-light-outline-variant flex flex-col">
-                    @foreach ($announcements as $announcement)
+                    @forelse ($announcements as $announcement)
                         <li class="py-3 first:pt-0 last:pb-0">
-                            <a href="{{ route('portal.news.show', $announcement['slug']) }}" class="group flex flex-col gap-1">
-                                <span class="font-mono text-mono-md text-light-secondary tabular-nums">{{ $announcement['date'] }}</span>
+                            <a href="{{ route('portal.news.show', $announcement->slug) }}" class="group flex flex-col gap-1">
+                                <span class="font-mono text-mono-md text-light-secondary tabular-nums">
+                                    {{ $announcement->published_at?->translatedFormat('d M Y') ?? '-' }}
+                                </span>
                                 <span class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change">
-                                    {{ $announcement['title'] }}
+                                    {{ $announcement->title }}
                                 </span>
                             </a>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="font-body text-body-sm text-light-on-surface-variant">Belum ada pengumuman.</li>
+                    @endforelse
                 </ul>
             </aside>
         </div>

@@ -8,7 +8,7 @@ class ContentPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     public function create(User $user): bool

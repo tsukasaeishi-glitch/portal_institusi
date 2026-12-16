@@ -1,7 +1,15 @@
 <?php
 
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\FacilityController;
+use App\Http\Controllers\Admin\HeroSlideController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\SiteLinkController;
+use App\Http\Controllers\Admin\StudyProgramController;
+use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,20 +22,22 @@ Route::controller(PortalController::class)->group(function () {
     Route::get('/berita/{slug}', 'postDetail')->name('portal.news.show');
 });
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+});
 
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    
-    // Resource routes can be wired up here with their respective form requests and policies
-    Route::resource('users', \App\Http\Controllers\Admin\UserController::class)->middleware('can:viewAny,' . \App\Models\User::class);
-    Route::resource('posts', \App\Http\Controllers\Admin\PostController::class);
-    Route::resource('pages', \App\Http\Controllers\Admin\PageController::class);
-    Route::resource('study-programs', \App\Http\Controllers\Admin\StudyProgramController::class);
-    Route::resource('facilities', \App\Http\Controllers\Admin\FacilityController::class);
-    Route::resource('hero-slides', \App\Http\Controllers\Admin\HeroSlideController::class);
-    Route::resource('testimonials', \App\Http\Controllers\Admin\TestimonialController::class);
-    Route::resource('site-links', \App\Http\Controllers\Admin\SiteLinkController::class);
+
+    Route::resource('posts', PostController::class)->except(['show']);
+    Route::resource('pages', PageController::class)->only(['index', 'edit', 'update']);
+    Route::resource('study-programs', StudyProgramController::class)->except(['show']);
+    Route::resource('facilities', FacilityController::class)->except(['show']);
+    Route::resource('hero-slides', HeroSlideController::class)->except(['show']);
+    Route::resource('testimonials', TestimonialController::class)->except(['show']);
+    Route::resource('site-links', SiteLinkController::class)->except(['show']);
+    Route::resource('users', UserController::class)->except(['show']);
 });

@@ -6,7 +6,6 @@ use App\Models\Facility;
 use App\Models\HeroSlide;
 use App\Models\Page;
 use App\Models\Post;
-use App\Models\SiteLink;
 use App\Models\StudyProgram;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
@@ -15,65 +14,113 @@ class PortalController extends Controller
 {
     public function home()
     {
-        $heroSlides = HeroSlide::orderBy('order')->get();
+        $slides = HeroSlide::orderBy('order')->get();
         $sambutan = Page::where('slug', 'sambutan-pimpinan')->first();
         $news = Post::where('type', 'news')->latest('published_at')->take(3)->get();
         $announcements = Post::where('type', 'announcement')->latest('published_at')->take(3)->get();
-        $testimonials = Testimonial::latest()->take(3)->get();
-        $siteLinks = SiteLink::orderBy('order')->get();
+        $programs = StudyProgram::latest()->take(4)->get();
+        $facilities = Facility::latest()->take(3)->get();
+        $testimonials = Testimonial::latest()->take(2)->get();
 
-        return view('welcome', compact('heroSlides', 'sambutan', 'news', 'announcements', 'testimonials', 'siteLinks'));
+        return view('pages.home', compact(
+            'slides',
+            'sambutan',
+            'news',
+            'announcements',
+            'programs',
+            'facilities',
+            'testimonials',
+        ));
     }
 
     public function profile()
     {
         $visiMisi = Page::where('slug', 'visi-misi')->first();
-        return view('welcome', compact('visiMisi'));
+        $sambutan = Page::where('slug', 'sambutan-pimpinan')->first();
+
+        $stats = [
+            ['value' => StudyProgram::count(), 'label' => 'Program Studi'],
+            ['value' => Facility::count(), 'label' => 'Fasilitas Kampus'],
+            ['value' => Post::where('type', 'news')->count(), 'label' => 'Berita Terbit'],
+        ];
+
+        return view('pages.profile', compact('visiMisi', 'sambutan', 'stats'));
     }
 
     public function studyPrograms()
     {
-        $programs = StudyProgram::all();
-        return view('welcome', compact('programs'));
+        $programs = StudyProgram::latest()->paginate(8)->withQueryString();
+        $levels = StudyProgram::query()
+            ->select('degree')
+            ->whereNotNull('degree')
+            ->distinct()
+            ->pluck('degree')
+            ->filter()
+            ->values();
+
+        return view('pages.programs', compact('programs', 'levels'));
     }
 
     public function facilities()
     {
-        $facilities = Facility::all();
-        return view('welcome', compact('facilities'));
+        $facilities = Facility::latest()->paginate(9)->withQueryString();
+
+        return view('pages.facilities', compact('facilities'));
     }
 
     public function posts(Request $request)
     {
-        $query = Post::query();
+        $search = trim((string) ($request->query('q') ?? $request->query('search') ?? ''));
+        $category = (string) ($request->query('kategori') ?? $request->query('type') ?? 'Semua');
 
-        $search = $request->get('search') ?? $request->get('q');
-        if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('title', 'like', '%' . $search . '%')
-                  ->orWhere('content', 'like', '%' . $search . '%');
-            });
-        }
+        $type = match ($category) {
+            'Berita', 'news' => 'news',
+            'Pengumuman', 'announcement' => 'announcement',
+            default => null,
+        };
 
-        $type = $request->get('type') ?? $request->get('kategori');
-        if ($type) {
-            if ($type === 'Kemahasiswaan' || $type === 'Akademik' || $type === 'news') {
-                $query->where('type', 'news');
-            } elseif ($type === 'Pengumuman' || $type === 'announcement') {
-                $query->where('type', 'announcement');
-            } else {
-                $query->where('type', $type);
-            }
-        }
+        $posts = Post::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($inner) use ($search) {
+                    $inner->whereLike('title', "%{$search}%")
+                        ->orWhereLike('content', "%{$search}%");
+                });
+            })
+            ->when($type, fn ($query) => $query->where('type', $type))
+            ->latest('published_at')
+            ->paginate(6)
+            ->withQueryString();
 
-        $posts = $query->latest('published_at')->paginate(6)->withQueryString();
+        $announcements = Post::where('type', 'announcement')
+            ->latest('published_at')
+            ->take(5)
+            ->get();
 
-        return view('welcome', compact('posts'));
+        $categories = ['Semua', 'Berita', 'Pengumuman'];
+        $activeCategory = in_array($category, $categories, true)
+            ? $category
+            : match ($type) {
+                'news' => 'Berita',
+                'announcement' => 'Pengumuman',
+                default => 'Semua',
+            };
+
+        return view('pages.news.index', compact(
+            'posts',
+            'announcements',
+            'categories',
+            'activeCategory',
+            'search',
+        ));
     }
 
-    public function postDetail($slug)
+    public function postDetail(string $slug)
     {
-        $post = Post::where('slug', $slug)->firstOrFail();
-        return view('welcome', compact('post'));
+        $post = Post::with('user')->where('slug', $slug)->firstOrFail();
+
+        $allNews = Post::latest('published_at')->take(5)->get();
+        $categories = ['Semua', 'Berita', 'Pengumuman'];
+
+        return view('pages.news.show', compact('post', 'allNews', 'categories'));
     }
 }

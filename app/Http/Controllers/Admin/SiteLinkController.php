@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SiteLinkRequest;
 use App\Models\SiteLink;
+use Illuminate\Http\Request;
 
 class SiteLinkController extends Controller
 {
@@ -13,15 +14,27 @@ class SiteLinkController extends Controller
         $this->authorizeResource(SiteLink::class, 'site_link');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $siteLinks = SiteLink::orderBy('order')->get();
-        return view('welcome', compact('siteLinks'));
+        $search = trim((string) $request->query('q', ''));
+
+        $siteLinks = SiteLink::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($inner) use ($search) {
+                    $inner->whereLike('label', "%{$search}%")
+                        ->orWhereLike('url', "%{$search}%");
+                });
+            })
+            ->orderBy('order')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.site-links.index', compact('siteLinks', 'search'));
     }
 
     public function create()
     {
-        return view('welcome');
+        return view('admin.site-links.create');
     }
 
     public function store(SiteLinkRequest $request)
@@ -37,7 +50,7 @@ class SiteLinkController extends Controller
 
     public function edit(SiteLink $siteLink)
     {
-        return view('welcome', compact('siteLink'));
+        return view('admin.site-links.edit', compact('siteLink'));
     }
 
     public function update(SiteLinkRequest $request, SiteLink $siteLink)

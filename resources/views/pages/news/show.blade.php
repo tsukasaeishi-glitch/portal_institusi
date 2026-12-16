@@ -1,6 +1,15 @@
 @extends('layouts.public')
 
-@section('title', $article['full_title'] . ' — Institut Negeri Grifin')
+@section('title', $post->title . ' — Institut Negeri Grifin')
+
+@php
+    use App\Support\Media;
+    use Illuminate\Support\Str;
+
+    $isAnnouncement = $post->type === 'announcement';
+    $category = $isAnnouncement ? 'Pengumuman' : 'Berita';
+    $paragraphs = array_values(array_filter(preg_split('/\r\n|\r|\n/', trim($post->content))));
+@endphp
 
 @section('content')
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-gutter-xl w-full flex flex-col gap-gutter-lg">
@@ -10,7 +19,7 @@
             <span aria-hidden="true">/</span>
             <a href="{{ route('portal.news.index') }}" class="hover:text-light-primary">Berita &amp; Warta Kampus</a>
             <span aria-hidden="true">/</span>
-            <span class="text-light-primary font-bold truncate max-w-xs sm:max-w-md">{{ $article['title'] }}</span>
+            <span class="text-light-primary font-bold truncate max-w-xs sm:max-w-md">{{ $post->title }}</span>
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
@@ -20,54 +29,45 @@
                     <div class="flex flex-wrap items-center gap-gutter-md">
                         <span @class([
                             'inline-flex items-center px-3 py-0.5 rounded-full font-label text-label-md',
-                            'bg-light-secondary-container text-light-on-secondary-container' => $article['badge_variant'] === 'gold',
-                            'bg-light-surface-variant text-light-on-surface-variant' => $article['badge_variant'] !== 'gold',
+                            'bg-light-secondary-container text-light-on-secondary-container' => $isAnnouncement,
+                            'bg-light-surface-variant text-light-on-surface-variant' => ! $isAnnouncement,
                         ])>
-                            {{ $article['category'] }}
+                            {{ $category }}
                         </span>
                         <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
-                            {{ $article['date_full'] }}
+                            {{ $post->published_at?->translatedFormat('d F Y') ?? '-' }}
                         </span>
                     </div>
 
                     <h1 class="font-display text-display-md-mobile md:text-display-md text-light-primary text-balance">
-                        {{ $article['full_title'] }}
+                        {{ $post->title }}
                     </h1>
 
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-gutter-xs border-t border-light-outline-variant">
-                        <span class="font-body text-body-sm text-light-on-surface-variant">Oleh: {{ $article['author'] }}</span>
-                        <span class="font-mono text-mono-md text-light-on-surface-variant">Waktu baca: {{ $article['read_time'] }}</span>
+                        <span class="font-body text-body-sm text-light-on-surface-variant">Oleh: {{ $post->user->name ?? 'Humas' }}</span>
                     </div>
                 </header>
 
-                <img
-                    src="{{ $article['image'] }}"
-                    alt="{{ $article['image_alt'] }}"
-                    class="w-full h-60 sm:h-80 object-cover rounded-md border border-light-outline-variant"
-                >
+                @if ($post->image)
+                    <img
+                        src="{{ Media::url($post->image) }}"
+                        alt="{{ $post->title }}"
+                        class="w-full h-60 sm:h-80 object-cover rounded-md border border-light-outline-variant"
+                    >
+                @endif
 
                 <div class="flex flex-col gap-gutter-md max-w-prose">
-                    <p class="font-body text-body-lg text-light-on-surface text-pretty font-bold">
-                        {{ $article['lead'] }}
-                    </p>
-
-                    <p class="font-body text-body-md text-light-on-surface text-pretty">
-                        {{ $article['body'][0] ?? '' }}
-                    </p>
-
-                    @if (! empty($article['quote']))
-                        <blockquote class="border-l-4 border-gold-accent pl-gutter-md py-2 bg-light-surface-container-low rounded-r">
-                            <p class="font-body text-body-md text-light-primary italic">
-                                “{{ $article['quote'] }}”
-                            </p>
-                        </blockquote>
-                    @endif
-
-                    @if (! empty($article['body'][1]))
-                        <p class="font-body text-body-md text-light-on-surface text-pretty">
-                            {{ $article['body'][1] }}
+                    @forelse ($paragraphs as $index => $paragraph)
+                        <p @class([
+                            'font-body text-pretty',
+                            'text-body-lg text-light-on-surface font-bold' => $index === 0,
+                            'text-body-md text-light-on-surface' => $index !== 0,
+                        ])>
+                            {{ $paragraph }}
                         </p>
-                    @endif
+                    @empty
+                        <p class="font-body text-body-md text-light-on-surface">Konten belum tersedia.</p>
+                    @endforelse
                 </div>
 
                 <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
@@ -109,15 +109,15 @@
 
                     {{-- Category Filter --}}
                     <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Filter kategori berita">
-                        @foreach ($categories as $category)
+                        @foreach ($categories as $filterCategory)
                             <button
                                 type="button"
-                                @click="category = '{{ $category }}'"
-                                :class="category === '{{ $category }}'
+                                @click="category = @js($filterCategory)"
+                                :class="category === @js($filterCategory)
                                     ? 'px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change'
                                     : 'px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change'"
                             >
-                                {{ $category === 'Riset & Inovasi' ? 'Riset' : $category }}
+                                {{ $filterCategory }}
                             </button>
                         @endforeach
                     </div>
@@ -125,20 +125,25 @@
                     {{-- News List --}}
                     <div class="flex flex-col divide-y divide-light-outline-variant">
                         @foreach ($allNews as $item)
+                            @php
+                                $itemCategory = $item->type === 'announcement' ? 'Pengumuman' : 'Berita';
+                            @endphp
                             <a
-                                href="{{ route('portal.news.show', $item['slug']) }}"
-                                x-show="matches(@js($item['title']), @js($item['category']))"
+                                href="{{ route('portal.news.show', $item->slug) }}"
+                                x-show="matches(@js($item->title), @js($itemCategory))"
                                 @class([
                                     'text-left py-3 first:pt-0 last:pb-0 flex flex-col gap-1 rounded px-2 -mx-2 transition-colors duration-state-change',
-                                    'bg-light-surface-container-low' => $item['slug'] === $article['slug'],
-                                    'hover:bg-light-surface-container-low' => $item['slug'] !== $article['slug'],
+                                    'bg-light-surface-container-low' => $item->slug === $post->slug,
+                                    'hover:bg-light-surface-container-low' => $item->slug !== $post->slug,
                                 ])
                             >
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="font-label text-label-md text-light-secondary">{{ $item['category'] }}</span>
-                                    <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">{{ $item['date_short'] }}</span>
+                                    <span class="font-label text-label-md text-light-secondary">{{ $itemCategory }}</span>
+                                    <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
+                                        {{ $item->published_at?->translatedFormat('d M Y') ?? '-' }}
+                                    </span>
                                 </div>
-                                <span class="font-title text-title-md text-light-primary">{{ $item['title'] }}</span>
+                                <span class="font-title text-title-md text-light-primary">{{ Str::limit($item->title, 70) }}</span>
                             </a>
                         @endforeach
                     </div>

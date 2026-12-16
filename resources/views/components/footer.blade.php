@@ -1,3 +1,7 @@
+@php
+    $siteLinks = \App\Models\SiteLink::orderBy('order')->get();
+@endphp
+
 <footer id="sistem-informasi" class="bg-light-primary text-light-on-primary border-t-4 border-gold-accent">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-12 lg:py-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
         <div class="lg:col-span-4 flex flex-col gap-gutter-md">
@@ -18,11 +22,15 @@
         <div class="lg:col-span-3 flex flex-col gap-gutter-sm">
             <h3 class="font-title text-title-md text-gold-accent">Sistem Informasi</h3>
             <ul class="flex flex-col gap-gutter-xs">
-                <li><a href="#sistem-informasi" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change">SIAKAD (Sistem Akademik)</a></li>
-                <li><a href="#sistem-informasi" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change">E-Learning Grifin (LMS)</a></li>
-                <li><a href="#sistem-informasi" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change">SIMPEG Kepegawaian</a></li>
-                <li><a href="#sistem-informasi" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change">Repositori Karya Ilmiah</a></li>
-                <li><a href="#sistem-informasi" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change">Portal PMB Online</a></li>
+                @forelse ($siteLinks as $link)
+                    <li>
+                        <a href="{{ $link->url }}" target="_blank" rel="noopener" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change">
+                            {{ $link->label }}
+                        </a>
+                    </li>
+                @empty
+                    <li class="font-body text-body-sm text-light-on-primary-container">Belum ada tautan sistem informasi.</li>
+                @endforelse
             </ul>
         </div>
 

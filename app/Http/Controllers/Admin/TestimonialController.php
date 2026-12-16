@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TestimonialRequest;
 use App\Models\Testimonial;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class TestimonialController extends Controller
@@ -14,22 +15,31 @@ class TestimonialController extends Controller
         $this->authorizeResource(Testimonial::class, 'testimonial');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $testimonials = Testimonial::all();
-        return view('welcome', compact('testimonials'));
+        $search = trim((string) $request->query('q', ''));
+
+        $testimonials = Testimonial::query()
+            ->when($search !== '', fn ($query) => $query->whereLike('name', "%{$search}%"))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.testimonials.index', compact('testimonials', 'search'));
     }
 
     public function create()
     {
-        return view('welcome');
+        return view('admin.testimonials.create');
     }
 
     public function store(TestimonialRequest $request)
     {
+        $disk = config('filesystems.default');
         $imagePath = null;
+
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('testimonials', 'public');
+            $imagePath = $request->file('image')->store('testimonials', $disk);
         }
 
         Testimonial::create([
@@ -44,17 +54,19 @@ class TestimonialController extends Controller
 
     public function edit(Testimonial $testimonial)
     {
-        return view('welcome', compact('testimonial'));
+        return view('admin.testimonials.edit', compact('testimonial'));
     }
 
     public function update(TestimonialRequest $request, Testimonial $testimonial)
     {
+        $disk = config('filesystems.default');
         $imagePath = $testimonial->image;
+
         if ($request->hasFile('image')) {
             if ($testimonial->image) {
-                Storage::disk('public')->delete($testimonial->image);
+                Storage::disk($disk)->delete($testimonial->image);
             }
-            $imagePath = $request->file('image')->store('testimonials', 'public');
+            $imagePath = $request->file('image')->store('testimonials', $disk);
         }
 
         $testimonial->update([
@@ -70,7 +82,7 @@ class TestimonialController extends Controller
     public function destroy(Testimonial $testimonial)
     {
         if ($testimonial->image) {
-            Storage::disk('public')->delete($testimonial->image);
+            Storage::disk(config('filesystems.default'))->delete($testimonial->image);
         }
         $testimonial->delete();
 
